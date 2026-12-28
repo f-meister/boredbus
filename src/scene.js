@@ -258,18 +258,23 @@ export function createScene(container, callbacks = {}) {
   // This keeps the lap and phone in a consistent place instead of following the view.
   scene.add(camera);
   const seatedBody = group(0, camera.position.y, camera.position.z);
+  const shirtMat = mat(0x78998a);
   const trousers = mat(0x526a70);
   const shoeMat = mat(0x34474a);
-  materials.add(trousers); materials.add(shoeMat);
-  box(0.78, 0.3, 0.42, trousers, 0, -0.48, -0.12, seatedBody);
+  materials.add(shirtMat); materials.add(trousers); materials.add(shoeMat);
+  // A sloped shirt front and stomach sit close to the camera, but below its
+  // normal forward view; they come into view naturally as the player looks down.
+  const shirtFront = box(0.82, 0.24, 0.78, shirtMat, 0, -0.56, -0.25, seatedBody);
+  shirtFront.rotation.x = -0.35;
+  box(0.78, 0.28, 0.42, trousers, 0, -0.82, -0.18, seatedBody);
   for (const side of [-1, 1]) {
-    const thigh = box(0.39, 0.38, 0.98, trousers, side * 0.22, -0.49, -0.62, seatedBody);
+    const thigh = box(0.39, 0.38, 0.98, trousers, side * 0.22, -0.96, -0.72, seatedBody);
     thigh.rotation.x = -0.08;
-    const shin = box(0.32, 0.56, 0.4, trousers, side * 0.22, -0.91, -1.14, seatedBody);
+    const shin = box(0.32, 0.56, 0.4, trousers, side * 0.22, -1.19, -1.22, seatedBody);
     shin.rotation.x = -0.18;
-    box(0.37, 0.17, 0.55, shoeMat, side * 0.22, -1.24, -1.24, seatedBody);
+    box(0.37, 0.17, 0.55, shoeMat, side * 0.22, -1.4, -1.32, seatedBody);
   }
-  const phone = group(0.22, -0.305, -0.78, seatedBody);
+  const phone = group(0.22, -0.75, -0.92, seatedBody);
   phone.rotation.x = -Math.PI / 2;
   const phoneDark = mat(0x263e43, { roughness: 0.45 });
   const phoneRim = mat(0xd7b88c, { metalness: 0.35, roughness: 0.35 });
