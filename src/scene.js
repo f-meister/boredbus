@@ -254,10 +254,23 @@ export function createScene(container, callbacks = {}) {
   }
   const birds = [bird(2.4, 1.4), bird(-6, -0.4, unlocked), bird(6.5, 1.4, unlocked)];
 
-  // The phone is attached to the camera so it remains in the player's hand.
+  // The seated player stays fixed in the world while the camera looks around.
+  // This keeps the lap and phone in a consistent place instead of following the view.
   scene.add(camera);
-  const phone = group(0, 0, -0.9, camera);
-  phone.rotation.z = -0.12;
+  const seatedBody = group(0, camera.position.y, camera.position.z);
+  const trousers = mat(0x526a70);
+  const shoeMat = mat(0x34474a);
+  materials.add(trousers); materials.add(shoeMat);
+  box(0.78, 0.3, 0.42, trousers, 0, -0.48, -0.12, seatedBody);
+  for (const side of [-1, 1]) {
+    const thigh = box(0.39, 0.38, 0.98, trousers, side * 0.22, -0.49, -0.62, seatedBody);
+    thigh.rotation.x = -0.08;
+    const shin = box(0.32, 0.56, 0.4, trousers, side * 0.22, -0.91, -1.14, seatedBody);
+    shin.rotation.x = -0.18;
+    box(0.37, 0.17, 0.55, shoeMat, side * 0.22, -1.24, -1.24, seatedBody);
+  }
+  const phone = group(0.22, -0.305, -0.78, seatedBody);
+  phone.rotation.x = -Math.PI / 2;
   const phoneDark = mat(0x263e43, { roughness: 0.45 });
   const phoneRim = mat(0xd7b88c, { metalness: 0.35, roughness: 0.35 });
   materials.add(phoneDark); materials.add(phoneRim);
@@ -289,11 +302,7 @@ export function createScene(container, callbacks = {}) {
   screen.position.z = 0.036;
   const notch = box(0.1, 0.018, 0.005, phoneDark, 0, 0.278, 0.04, phone);
   notch.castShadow = false;
-  // A hint of a hand along the edge, without obscuring the screen.
-  const hand = sphere(0.12, M.skin, 0.18, -0.23, 0.025, phone, 1);
-  hand.scale.set(0.65, 1.4, 0.5);
-  const thumb = sphere(0.075, M.skin, -0.155, -0.18, 0.06, phone, 1);
-  thumb.scale.set(0.65, 1.4, 0.55);
+  // The phone rests screen-up on the player's thigh, rather than following the camera.
   phone.traverse(o => { if (o.isMesh) { o.castShadow = false; o.receiveShadow = false; o.renderOrder = 2; } });
 
   let yaw = 0, pitch = -0.035;
@@ -337,7 +346,7 @@ export function createScene(container, callbacks = {}) {
       yaw -= (after.x - before.x) * 0.004;
       pitch -= (after.y - before.y) * 0.004;
       yaw = THREE.MathUtils.clamp(yaw, -1.4, 1.4);
-      pitch = THREE.MathUtils.clamp(pitch, -0.65, 0.45);
+      pitch = THREE.MathUtils.clamp(pitch, -1.2, 0.45);
     }
   }
   function onPointerUp(e) {
@@ -357,9 +366,6 @@ export function createScene(container, callbacks = {}) {
     camera.aspect = width / height;
     camera.updateProjectionMatrix();
     renderer.setSize(width, height, false);
-    const halfHeight = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * 0.9;
-    const halfWidth = halfHeight * camera.aspect;
-    phone.position.set(Math.max(0.02, halfWidth - 0.19), -halfHeight + 0.23, -0.9);
   }
   const resizeObserver = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(resize) : null;
   resizeObserver?.observe(container);
@@ -372,6 +378,7 @@ export function createScene(container, callbacks = {}) {
     previousTime = ms;
     const t = ms / 1000;
     camera.rotation.set(pitch + Math.sin(t * 0.6) * 0.002, yaw, 0);
+    seatedBody.rotation.y = yaw;
     cars.forEach(({ g, direction, speed }) => {
       g.position.x += direction * speed * dt;
       if (g.position.x > 55) g.position.x = -55;
