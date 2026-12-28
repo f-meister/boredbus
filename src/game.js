@@ -23,7 +23,17 @@ export class Game {
     this.clearTimers();
     this.state = { phase: 'waiting', people: 2, unlocked: false };
     this.emit();
-    this.schedule(() => { this.state.phase = 'bus'; this.emit(); }, this.timing.firstBusMs);
+    this.schedule(() => { this.state.phase = 'arriving'; this.emit(); }, this.timing.firstBusMs);
+  }
+  busReady() {
+    if (this.state.phase === 'arriving') {
+      this.state.phase = 'bus';
+      this.emit();
+    } else if (this.state.phase === 'forced-arriving') {
+      this.state.phase = 'forced';
+      this.emit();
+      this.schedule(() => this.board(), this.timing.forcedBoardMs);
+    }
   }
   stay() {
     if (this.state.phase !== 'bus') return;
@@ -34,9 +44,8 @@ export class Game {
       if (this.state.phase !== 'waiting') return;
       this.state.people += 1;
       if (this.state.people >= 4) {
-        this.state.phase = 'forced';
+        this.state.phase = 'forced-arriving';
         this.emit();
-        this.schedule(() => this.board(), this.timing.forcedBoardMs);
       } else {
         this.emit();
         this.schedule(arrive, this.timing.nextPersonMs);

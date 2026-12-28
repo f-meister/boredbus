@@ -20,7 +20,10 @@ function closePhone() {
   phoneOpen = false;
   show('#phone-view', false);
 }
-const scene = createScene($('#world'), { onPhone: openPhone });
+const scene = createScene($('#world'), {
+  onPhone: openPhone,
+  onBusReady: () => game?.busReady(),
+});
 game = new Game((state) => {
   const active = state.phase !== 'menu';
   app.classList.toggle('playing', active);
@@ -30,10 +33,11 @@ game = new Game((state) => {
   show('#ending', state.phase === 'ending');
   scene.setUnlocked(state.unlocked);
   scene.setPeople?.(state.people);
-  scene.showBus(['bus', 'forced', 'ending'].includes(state.phase));
+  scene.showBus(['arriving', 'bus', 'forced-arriving', 'forced', 'ending'].includes(state.phase));
   $('#people-count').textContent = `${state.people} ${state.people === 1 ? 'PERSON' : 'PEOPLE'}`;
-  $('#status').textContent = state.phase === 'forced'
-    ? 'A full stop! Your ride is here.'
+  $('#status').textContent = ['arriving', 'forced-arriving'].includes(state.phase)
+    ? 'Here comes your bus!'
+    : state.phase === 'forced' ? 'A full stop! Your ride is here.'
     : state.unlocked ? 'A few new friends have joined the wait.' : 'Your bus is on its way. Probably.';
   if (state.phase !== 'waiting' && phoneOpen) closePhone();
 });

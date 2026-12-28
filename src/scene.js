@@ -178,14 +178,32 @@ export function createScene(container, callbacks = {}) {
   }
   const cars = [car(0xd58f7c, -20, -7.7, 1, 5.1), car(0xe5c67f, 14, -3.9, -1, 4.2), car(0x82a6a0, 37, -7.7, 1, 4.6)];
 
-  // Bus travels in and settles at the stop when requested.
+  // The near side has a recessed doorway and two outward-opening leaves.
   const bus = group(-50, 0.08, -6.9);
-  box(8.1, 2.25, 2.25, M.cream, 0, 1.55, 0, bus);
-  box(8.12, 0.58, 2.27, M.teal, 0, 0.85, 0, bus);
-  box(8.15, 0.14, 2.29, M.yellow, 0, 1.18, 0, bus);
+  box(8.1, 2.25, 1.95, M.cream, 0, 1.55, -0.15, bus);
+  for (const [width, x] of [[4.15, -1.975], [2.55, 2.775]]) {
+    box(width, 2.25, 0.3, M.cream, x, 1.55, 0.975, bus);
+    box(width, 0.58, 0.32, M.teal, x, 0.85, 0.98, bus);
+    box(width, 0.14, 0.34, M.yellow, x, 1.18, 0.98, bus);
+  }
+  box(8.12, 0.58, 0.05, M.teal, 0, 0.85, -1.13, bus);
+  box(8.15, 0.14, 0.05, M.yellow, 0, 1.18, -1.14, bus);
   box(8.2, 0.15, 2.3, M.cream, 0, 2.7, 0, bus);
+  box(1.4, 2.08, 0.04, M.dark, 0.8, 1.48, 0.84, bus);
+  box(1.4, 0.1, 0.3, M.metal, 0.8, 0.48, 1, bus);
+  const leftDoor = group(0.1, 0, 1.15, bus);
+  const rightDoor = group(1.5, 0, 1.15, bus);
+  for (const [door, direction] of [[leftDoor, 1], [rightDoor, -1]]) {
+    box(0.69, 2.08, 0.08, M.teal, direction * 0.35, 1.48, 0, door);
+    box(0.53, 1.05, 0.025, M.blue, direction * 0.35, 1.86, 0.05, door);
+    box(0.53, 0.12, 0.025, M.yellow, direction * 0.35, 1.18, 0.05, door);
+  }
   for (const side of [-1, 1]) {
-    for (let i = 0; i < 6; i++) box(1.02, 0.95, 0.035, M.blue, -3.25 + i * 1.28, 2.05, side * 1.14, bus);
+    for (let i = 0; i < 6; i++) {
+      const x = -3.25 + i * 1.28;
+      if (side === 1 && (i === 3 || i === 4)) continue;
+      box(1.02, 0.95, 0.035, M.blue, x, 2.05, side * 1.14, bus);
+    }
     wheel(-2.6, side * 1.15, bus, 0.52);
     wheel(2.6, side * 1.15, bus, 0.52);
   }
@@ -312,6 +330,9 @@ export function createScene(container, callbacks = {}) {
 
   let yaw = 0, pitch = -0.035;
   let requestedBus = false;
+  let busStage = 'hidden';
+  let doorProgress = 0;
+  let doorsOpenTime = 0;
   let previousTime = 0;
   let frame = 0;
   let disposed = false;
@@ -388,8 +409,22 @@ export function createScene(container, callbacks = {}) {
       if (g.position.x > 55) g.position.x = -55;
       if (g.position.x < -55) g.position.x = 55;
     });
-    if (requestedBus && bus.position.x < 0.5) {
+    if (requestedBus && busStage === 'arriving') {
       bus.position.x = Math.min(0.5, bus.position.x + Math.max(1.4, (0.5 - bus.position.x) * 0.6) * dt);
+      if (bus.position.x === 0.5) busStage = 'opening';
+    } else if (requestedBus && busStage === 'opening') {
+      doorProgress = Math.min(1, doorProgress + dt / 1.5);
+      const angle = THREE.MathUtils.smoothstep(doorProgress, 0, 1) * Math.PI * 0.48;
+      leftDoor.rotation.y = -angle;
+      rightDoor.rotation.y = angle;
+      if (doorProgress === 1) busStage = 'opened';
+    } else if (requestedBus && busStage === 'opened') {
+      // Give the player a moment to see the open doors before the choice appears.
+      doorsOpenTime += dt;
+      if (doorsOpenTime >= 0.65) {
+        busStage = 'ready';
+        callbacks.onBusReady?.();
+      }
     }
     people.forEach((p, i) => {
       p.g.position.x = ((p.start + t * (i % 2 ? -0.65 : 0.7) + 35) % 70 + 70) % 70 - 35;
@@ -418,9 +453,20 @@ export function createScene(container, callbacks = {}) {
     setUnlocked(value) { unlocked.visible = Boolean(value); },
     setPeople,
     showBus(value) {
-      requestedBus = Boolean(value);
-      bus.visible = requestedBus;
-      if (!requestedBus) bus.position.x = -50;
+      const show = Boolean(value);
+      if (show === requestedBus) return;
+      requestedBus = show;
+      bus.visible = show;
+      if (show) {
+        busStage = 'arriving';
+      } else {
+        busStage = 'hidden';
+        bus.position.x = -50;
+        doorProgress = 0;
+        doorsOpenTime = 0;
+        leftDoor.rotation.y = 0;
+        rightDoor.rotation.y = 0;
+      }
     },
     resize,
     dispose() {
