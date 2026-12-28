@@ -383,7 +383,6 @@ export function createScene(container, callbacks = {}) {
     previousTime = ms;
     const t = ms / 1000;
     camera.rotation.set(pitch + Math.sin(t * 0.6) * 0.002, yaw, 0);
-    seatedBody.rotation.y = yaw;
     cars.forEach(({ g, direction, speed }) => {
       g.position.x += direction * speed * dt;
       if (g.position.x > 55) g.position.x = -55;
