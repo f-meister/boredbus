@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#eef1df" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%E2%9C%B3%3C/text%3E%3C/svg%3E" />
+    <meta name="description" content="A little game about the beauty of waiting for the bus." />
+    <title>Public Transport Simulator</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet" />
+    <script type="module" crossorigin src="/assets/index-Cq6bhC8C.js"></script>
+    <link rel="stylesheet" crossorigin href="/assets/index-CLopqYjm.css">
+  </head>
+  <body>
+    <div id="app">
+      <div id="world" aria-label="A peaceful 3D bus stop"></div>
+      <div class="scene-shade"></div>
+      <header class="topbar">
+        <a class="brand" href="#" aria-label="Public Transport Simulator home"><span class="brand-icon">✳</span><span>THE WAITING<br>COLLECTIVE</span></a>
+        <div class="top-right"><span class="top-label">A LITTLE GAME ABOUT GOING NOWHERE</span><span class="sound-mark" aria-hidden="true">✳</span></div>
+      </header>
+      <main>
+        <section id="menu" class="menu screen">
+          <div class="eyebrow"><span class="tiny-sun">✳</span> A SLICE-OF-LIFE EXPERIENCE <span class="eyebrow-line"></span> EST. 2025</div>
+          <h1>public transport<br><em>simulator.</em></h1>
+          <p class="intro">For the long way home, and all the<br class="desktop-break"> little things along the way.</p>
+          <div class="menu-actions">
+            <button id="start" class="button primary">START <span>↗</span></button>
+            <button id="about" class="button text-button">ABOUT THIS GAME <span>↗</span></button>
+          </div>
+          <div class="menu-note"><span class="note-icon">✦</span><span>NO HURRY, NO WORRY.<br><b>THE BUS WILL COME. EVENTUALLY.</b></span></div>
+        </section>
+        <section id="hud" class="hud hidden" aria-label="Game information">
+          <div class="stop-card"><div class="stop-icon">✳</div><div><span class="micro">YOU ARE HERE</span><strong>Somewhere nice</strong><small>BUS STOP NO. 01</small></div><div class="live-dot"></div></div>
+          <div class="waiting-card"><span class="micro">THE ART OF WAITING</span><div class="waiting-title">Take your time<span>✳</span></div><p id="status">Your bus is on its way. Probably.</p><div class="waiting-divider"></div><div class="waiting-meta"><span>AT THE STOP</span><strong id="people-count">1 PERSON</strong></div></div>
+          <div class="bottom-hints"><div class="hint"><span class="hint-icon">↔</span><span><b>LOOK AROUND</b><small>Click + drag / touch + drag</small></span></div><div class="hint"><span class="hint-icon">▣</span><span><b>CHECK YOUR PHONE</b><small>Tap the phone to open</small></span></div></div>
+          <button id="phone-shortcut" class="phone-shortcut" aria-label="Open phone">▣ <span>CHECK PHONE</span> ↗</button>
+        </section>
+      </main>
+      <footer class="footer"><span>© THE WAITING COLLECTIVE</span><span>MADE FOR THE IN-BETWEEN <span class="footer-star">✳</span></span></footer>
+      <div id="about-modal" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="about-title"><div class="modal about-modal"><button class="close" data-close="about-modal" aria-label="Close">×</button><span class="micro">A NOTE FROM US ✳</span><h2 id="about-title">A little more<br><em>about the wait.</em></h2><p>Public Transport Simulator is a small game about slowing down and noticing the world around you.</p><p>Look around, watch the world go by, and check your phone while you wait for the bus. When it arrives, the choice is yours: hop on, or stay a little longer and see what turns up.</p><div class="modal-tip">✳ &nbsp; There’s beauty in the in-between.</div><button class="button primary" data-close="about-modal">BACK TO THE STOP <span>↗</span></button></div></div>
+      <div id="bus-modal" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="bus-title"><div class="modal bus-modal"><span class="micro">GOOD THINGS TAKE TIME ✳</span><h2 id="bus-title">Well, look<br><em>who’s here.</em></h2><p>Your bus has finally arrived. Ready to go, or is there a little more waiting to do?</p><div class="modal-actions"><button id="board" class="button primary">BOARD THE BUS <span>↗</span></button><button id="stay" class="button secondary">STAY A LITTLE LONGER <span>↗</span></button></div></div></div>
+      <div id="ending" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="ending-title"><div class="modal ending-modal"><span class="micro">THANKS FOR WAITING WITH US ✳</span><h2 id="ending-title">bon <em>voyage!</em></h2><p>Sometimes the best part of the journey is everything that happens before it.</p><button id="restart" class="button primary">WAIT AGAIN <span>↗</span></button></div></div>
+      <div id="phone-view" class="phone-overlay hidden" role="dialog" aria-modal="true" aria-label="Your phone"><div class="phone-top"><span>YOUR LITTLE WINDOW TO THE WORLD ✳</span><button id="return" class="return-button">← &nbsp; RETURN TO THE STOP</button></div><div class="phone-frame"><div class="phone-speaker"></div><div class="phone-status"><span>9:41</span><span>● ▰</span></div><iframe id="phone-frame" title="Numpang bus tracker" src="about:blank" allow="geolocation"></iframe><div class="phone-home"></div></div><p class="phone-help">Tracker not loading? <a href="https://track.numpang.net" target="_blank" rel="noopener noreferrer">Open it in a new tab ↗</a></p></div>
+    </div>
+  </body>
+</html>
