@@ -176,10 +176,12 @@ export function createScene(container, callbacks = {}) {
     box(0.04, 0.18, 0.3, M.white, 1.62, 0.8, -0.4, g);
     return { g, direction, speed };
   }
-  const cars = [car(0xd58f7c, -20, -7.7, 1, 5.1), car(0xe5c67f, 14, -3.9, -1, 4.2), car(0x82a6a0, 37, -7.7, 1, 4.6)];
+  // Keep through traffic in the far lane so the stopping bus has a clear lane.
+  const cars = [car(0xd58f7c, -20, -7.7, 1, 5), car(0xe5c67f, 8, -7.7, 1, 5), car(0x82a6a0, 37, -7.7, 1, 5)];
 
-  // The near side has a recessed doorway and two outward-opening leaves.
-  const bus = group(-50, 0.08, -6.9);
+  // Mirror the body so its front faces left while its doors face the stop.
+  const bus = group(50, 0.08, -3.9);
+  bus.scale.x = -1;
   box(8.1, 2.25, 1.95, M.cream, 0, 1.55, -0.15, bus);
   for (const [width, x] of [[4.15, -1.975], [2.55, 2.775]]) {
     box(width, 2.25, 0.3, M.cream, x, 1.55, 0.975, bus);
@@ -333,6 +335,7 @@ export function createScene(container, callbacks = {}) {
   let busStage = 'hidden';
   let doorProgress = 0;
   let doorsOpenTime = 0;
+  let departureSpeed = 0;
   let previousTime = 0;
   let frame = 0;
   let disposed = false;
@@ -410,7 +413,7 @@ export function createScene(container, callbacks = {}) {
       if (g.position.x < -55) g.position.x = 55;
     });
     if (requestedBus && busStage === 'arriving') {
-      bus.position.x = Math.min(0.5, bus.position.x + Math.max(1.4, (0.5 - bus.position.x) * 0.6) * dt);
+      bus.position.x = Math.max(0.5, bus.position.x - Math.max(1.4, (bus.position.x - 0.5) * 0.6) * dt);
       if (bus.position.x === 0.5) busStage = 'opening';
     } else if (requestedBus && busStage === 'opening') {
       doorProgress = Math.min(1, doorProgress + dt / 1.5);
@@ -424,6 +427,19 @@ export function createScene(container, callbacks = {}) {
       if (doorsOpenTime >= 0.65) {
         busStage = 'ready';
         callbacks.onBusReady?.();
+      }
+    } else if (requestedBus && busStage === 'closing') {
+      doorProgress = Math.max(0, doorProgress - dt / 1.5);
+      const angle = THREE.MathUtils.smoothstep(doorProgress, 0, 1) * Math.PI * 0.48;
+      leftDoor.rotation.y = -angle;
+      rightDoor.rotation.y = angle;
+      if (doorProgress === 0) busStage = 'departing';
+    } else if (requestedBus && busStage === 'departing') {
+      departureSpeed = Math.min(12, departureSpeed + 4 * dt);
+      bus.position.x -= departureSpeed * dt;
+      if (bus.position.x <= -50) {
+        busStage = 'departed';
+        callbacks.onBusDeparted?.();
       }
     }
     people.forEach((p, i) => {
@@ -461,12 +477,16 @@ export function createScene(container, callbacks = {}) {
         busStage = 'arriving';
       } else {
         busStage = 'hidden';
-        bus.position.x = -50;
+        bus.position.x = 50;
         doorProgress = 0;
         doorsOpenTime = 0;
+        departureSpeed = 0;
         leftDoor.rotation.y = 0;
         rightDoor.rotation.y = 0;
       }
+    },
+    departBus() {
+      if (requestedBus && busStage === 'ready') busStage = 'closing';
     },
     resize,
     dispose() {

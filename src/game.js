@@ -37,8 +37,13 @@ export class Game {
   }
   stay() {
     if (this.state.phase !== 'bus') return;
-    this.state.phase = 'waiting';
+    this.state.phase = 'departing';
     this.state.unlocked = true;
+    this.emit();
+  }
+  busDeparted() {
+    if (this.state.phase !== 'departing') return;
+    this.state.phase = 'waiting';
     this.emit();
     const arrive = () => {
       if (this.state.phase !== 'waiting') return;

@@ -33,6 +33,13 @@ test('each bus must open its doors before the decision or forced boarding', (t) 
   game.busReady();
   assert.equal(game.state.phase, 'bus');
   game.stay();
+  assert.equal(game.state.phase, 'departing');
+  advance(100);
+  assert.equal(game.state.phase, 'departing');
+  assert.equal(game.state.people, 2);
+  game.busDeparted();
+  assert.equal(game.state.phase, 'waiting');
+  game.busDeparted();
   advance(40);
   assert.equal(game.state.phase, 'forced-arriving');
   advance(100);
